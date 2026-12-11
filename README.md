@@ -49,8 +49,8 @@ A local retrieval-augmented generation system that combines **dense vector searc
 
 ```
 Hybrid_RAG/
-├── .env                    # Gemini API keys (GEMINI_API_KEY_1/2/3)
-├── API_set.py              # API key management & failover logic
+├── .env                    # Gemini API keys (GEMINI_API_KEY_1/2/3) + optional EMBED_DEVICE=cpu
+├── API_set.py              # Local Qwen3 embeddings + Gemini key failover (LLM only)
 ├── pyproject.toml          # Python dependencies
 ├── requirements.txt        # Legacy requirements list
 ├── README.md               # This file
@@ -58,15 +58,15 @@ Hybrid_RAG/
 ├── src/
 │   └── rag/
 │       ├── __init__.py          # Package initialization
-│       ├── config.py            # Configuration constants
-│       ├── ingest.py            # PDF ingestion pipeline
-│       ├── retrieval.py         # RRF algorithm & RetrieverManager
+│       ├── config.py            # Configuration constants (TOP_K, RETRIEVER_K, pools)
+│       ├── ingest.py            # Shared ingestion: index_pdf(), BM25 tokenizer, hash collections
+│       ├── retrieval.py         # SHARED retrieve(): Vector/BM25/Hybrid + RRF
 │       ├── generation.py        # Prompt building & answer extraction
 │       ├── cache.py             # SQLite caching utilities
-│       ├── evaluation.py        # RAGAS evaluation functions
+│       ├── evaluation.py        # ⚠️ Deprecated placeholder metrics (replaced in Phase 4)
 │       ├── cli.py               # Command-line interface
 │       ├── streamlit_app.py     # Streamlit UI
-│       └── streamlit_backend.py # Streamlit backend logic
+│       └── streamlit_backend.py # Thin wrapper: shared ingest/retrieve + Gemini answers
 │
 ├── docs/
 │   ├── penguin.pdf              # Sample PDF for testing
@@ -75,18 +75,19 @@ Hybrid_RAG/
 │       └── Deep_learning_based_lung_cancer_diagnosis.pdf
 │
 ├── eval/                         # Evaluation scripts and dataset
-│   ├── dataset.jsonl            # 48 hand-verified questions
-│   ├── source_extracts/           # Plain text page extracts
-│   └── run_retrieval_eval.py    # Phase 3 evaluation harness
+│   ├── dataset.jsonl            # 48 questions (12×4 categories) with evidence pages
+│   ├── source_extracts/           # Page-by-page plain text for hand verification
+│   ├── README.md                  # Dataset docs + harness instructions
+│   └── run_retrieval_eval.py    # Phase 3 harness (Hit@K / Recall@K / MRR)
 │
 ├── results/                       # Evaluation output directory
-│   ├── retrieval_raw.jsonl      # Raw metrics output
-│   └── retrieval_summary.csv     # Summary statistics
+│   ├── retrieval_raw.jsonl      # 324 rows: 36 answerable × 3 modes × 3 K
+│   └── retrieval_summary.csv     # Mean metrics + per-category breakdown
 │
-├── evaluation_cache.db           # SQLite cache for resumable evaluation runs
+├── evaluation_cache.db           # SQLite cache, versioned keys (resumable runs)
 │
-├── LocalVector/                 # ChromaDB vector storage (runtime)
-└── .venv/                      # Virtual environment
+├── LocalVector/                 # ChromaDB storage (hybrid_qwen3_<hash> collections)
+└── .venv/                      # Virtual environment (Python 3.13, CUDA torch)
 ```
 
 ---
@@ -146,16 +147,28 @@ Navigate to `http://localhost:8501`
 - **`get_local_embeddings()`** - Cached singleton for efficient embedding reuse
 - **`create_embeddings_with_failover()`** - Backward-compatible name (now just calls local embeddings)
 
-### `streamlit_backend.py` - Backend Logic
-- `load_document()` - PDF loading, chunking, Chroma + BM25 indexing with content-hashed collection names (qwen3 prefix)
-- `retrieve()` - Supports Vector/BM25/Hybrid modes with fair candidate pool sampling using local embeddings
-- `generate_answer()` - Prompt building with Gemini LLM, 1-based page numbers
-- Uses `reciprocal_rank_fusion()` from `retrieval.py` (shared implementation)
+### `streamlit_backend.py` - Backend Logic (THIN WRAPPER)
+- Re-exports `load_document` = `ingest.index_pdf()` (one shared ingestion path)
+- `generate_answer()` - Gemini LLM prompt with 1-based pages (`_display_page`)
+  and chat history that reads both message shapes (`assistant_answer` key;
+  Hybrid's answer is the history turn for BOTH systems, keeping the
+  comparison fair — fixes the old 2nd-question KeyError)
+- No duplicated retrieval code: `retrieve()` comes from `retrieval.py`
 
-### `retrieval.py` - Core Retrieval Logic (SHARED)
+### `retrieval.py` - Core Retrieval Logic (SHARED, single source of truth)
+- `retrieve()` - Vector/BM25/Hybrid via fair candidate pools; every mode
+  returns exactly `top_k` chunks (used by app, CLI and eval harness)
 - `reciprocal_rank_fusion()` - RRF algorithm implementation
-- `RetrieverManager` - Mode-based retrieval (Vector, BM25, Hybrid)
-- `hybrid_retrieval()` - Combines vector and BM25 with RRF
+- `RetrieverManager` / `hybrid_retrieval()` - convenience wrappers
+
+### `ingest.py` - Shared Ingestion (single source of truth)
+- `index_pdf()` - load → chunk → embed (Qwen3) → Chroma (`hybrid_qwen3_<hash>`
+  collection, partial-index rebuild) → BM25; source metadata = real filename
+- `_bm25_preprocess()` - lowercase + punctuation strip, returns a token LIST
+  (a string return silently breaks BM25 to char-level tokens)
+- `get_retrievers()` - retrievers built with `k=RETRIEVER_K` (20) so top-K
+  up to 10 always returns exactly K chunks
+- `initialize_ingestion_pipeline()` - backward-compatible CLI wrapper
 
 ### `generation.py` - Answer Generation (SHARED)
 - `format_context()` - Formats retrieved chunks for prompt, configurable `top_n`
@@ -191,20 +204,21 @@ Navigate to `http://localhost:8501`
 
 | Component | Status |
 |-----------|--------|
-| Streamlit UI | ✅ Ready |
+| Streamlit UI | ✅ Ready (app Q&A flow pending exit check) |
 | PDF Upload | ✅ Implemented |
-| **Vector Search** | ✅ Implemented (local Qwen3 embeddings) |
-| BM25 Search | ✅ Implemented (case-insensitive, punctuation-aware) |
+| **Vector Search** | ✅ Implemented (local Qwen3 embeddings, CUDA fp16) |
+| BM25 Search | ✅ Implemented (verified token-list preprocessing) |
 | Hybrid Search | ✅ Implemented |
-| RRF Fusion | ✅ Implemented (shared with `retrieval.py`) |
-| Answer Generation | ✅ Implemented (configurable top_k) |
+| RRF Fusion | ✅ Implemented (single shared `retrieval.py`) |
+| Answer Generation | ✅ Implemented (configurable top_k, history-safe) |
 | Gemini API Failover | ✅ Implemented (for LLM only) |
-| Local Embeddings | ✅ Implemented (Qwen3, no quota limits) |
+| Local Embeddings | ✅ Implemented & verified (Qwen3, no quota limits) |
 | Side-by-Side | ✅ Implemented |
-| Citations | ✅ Implemented (1-based page numbers) |
-| Chat History | ✅ Implemented |
+| Citations | ✅ Implemented (1-based page numbers, `_display_page`) |
+| Chat History | ✅ Implemented (KeyError on 2nd question fixed) |
 | Multi-PDF Isolation | ✅ Implemented (content-hashed collections) |
-| Evaluation Module | ⚠️ Deprecated (see Phase 4 for replacement) |
+| Retrieval Evaluation | ✅ **Complete** (Phase 3, results committed) |
+| Evaluation Module (`evaluation.py`) | ⚠️ Deprecated (see Phase 4 for replacement) |
 
 ---
 
@@ -234,17 +248,88 @@ The embedding model was migrated from Gemini to local Qwen3-Embedding-0.6B:
 | Dimension | 3072 | 1024 |
 | Collection Name | `hybrid` | `hybrid_qwen3` |
 
-### Recent Changes
-- Migrated embeddings to local Qwen3-Embedding-0.6B (no quota limits)
-- Collection name changed to `hybrid_qwen3` to separate from old embeddings
-- `API_set.py` now contains `LocalQwenEmbeddings` class with lazy-loaded sentence-transformers
-- `ingest.py` and `streamlit_backend.py` updated to use local embeddings
-- Fair candidate pool sampling already implemented via `candidate_pool_size(top_k)`
+### Recent Changes (2026-12-12 session — Phase 3 completed & committed `2a72e2f`)
+
+**Embedding migration (done before this session, now documented):**
+- Local `Qwen/Qwen3-Embedding-0.6B` (1024-dim, fp16 CUDA / fp32 CPU) replaces
+  Gemini embeddings; collections renamed `hybrid_qwen3*` to isolate from old
+  3072-dim Gemini vectors
+- `API_set.py`: `LocalQwenEmbeddings` + cached `get_local_embeddings()`;
+  Gemini keys used only for answer generation
+- Optional `EMBED_DEVICE=cpu` in `.env` forces CPU embeddings
+
+**Bugs fixed this session (all verified by running):**
+1. **BM25 was silently scoring ~0** — `preprocess_func` returned a string;
+   LangChain tokenizes a string per-CHARACTER. Now returns a token list
+   (`_bm25_preprocess` in `ingest.py`). BM25 Hit@3 went 0.0 → 0.69 after fix.
+2. **Eval harness crashed on resume** — cache hit returned a dict but code
+   called `.hit` on it (dataclass). Rows are now plain dicts, string-keyed.
+3. **Recall > 1.0** — duplicate chunks from the same evidence page each
+   counted. Recall now counts UNIQUE (source, page) tuples (set intersection).
+4. **Corpus-wide retrieval bias** — per-PDF result lists were concatenated, so
+   PDF A always filled top-K. Now fused with RRF across PDFs in the harness.
+5. **Streamlit app crashed on launch** — imported `_display_page` which didn't
+   exist. Now defined in `streamlit_backend.py` (0-based stored page → 1-based
+   display).
+6. **Chat history KeyError on 2nd question** — assistant messages had no
+   `content` key. History now reads `assistant_answer` (Hybrid's answer, same
+   turn for both systems → fair comparison).
+7. **`index_pdf` missing** — eval script imported a function that didn't
+   exist; added as THE shared ingestion path (`ingest.py`), with content-hash
+   collections, partial-index rebuild detection, real-filename source metadata.
+8. **Retrievers undersized** — built with k=5 but eval/UI need up to K=10 and
+   pools of 20. Now `k=RETRIEVER_K=20`; every mode returns exactly top_k.
+9. **Stale cache hazard** — cache keys now include `CACHE_VERSION` (bump it
+   whenever scoring logic changes; old rows can never be silently reused).
+10. **`evaluation.py` deprecated metrics** — still present but marked; the
+    Phase 3 harness is the only trusted retrieval scoring.
+
+**Verification done this session:**
+- Full eval ran 3× (subset + 2 full runs) on CUDA; 324 raw result rows
+- Fairness smoke test: all 3 modes return exactly min(K, corpus) chunks at
+  K=3/5/10 on `docs/penguin.pdf`
+- CLI + Streamlit import chains import cleanly (app itself not yet clicked
+  through — do the Phase 0B exit check: 3 questions at slider 3/5/10)
 
 ### Known Limitations
-- Evaluation metrics in `evaluation.py` are deprecated placeholder functions
+- `evaluation.py` placeholder metrics are deprecated — Phase 4 replaces them
 - No persistence of chat history across sessions
-- BM25 preprocessing is lightweight (lowercase + punctuation strip only; no stemming)
+- BM25 preprocessing has no stemming
+- Streamlit app Q&A flow not yet exercised end-to-end after the fixes
+  (import chain verified only); Phase 0B exit check pending
+- `docs/corpus/` PDFs are committed (17 MB) — fine for a portfolio repo
+
+---
+
+## WHERE WE ARE — Handoff for next session
+
+**Last commit:** `2a72e2f` (Phase 2-3: corpus, dataset, harness, results).
+
+**Task doc:** `CLAUDE_TASK_evaluation_study.md` — follow phases in order.
+
+**Done:** Phase 0 (orientation) · 0B (bugs found+fixed) · 1 (shared code
+path) · 2 (corpus + 48-question dataset) · **3 (retrieval eval + results)**.
+
+**Results live in `results/retrieval_summary.csv`** (tables in the section
+below). Headline: Hybrid best Hit@K at every K; biggest edge on multi_chunk.
+
+**NEXT → Phase 4 (answer-quality evaluation):**
+1. Generate answers per mode using `generation.py` + `invoke_with_fallback`
+2. Score with RAGAS or a simple LLM-as-judge rubric via Gemini (RAGAS is in
+   pyproject but quota-hungry on free tier — estimate with `--subset 10`
+   first; explain whichever choice is made)
+3. Throttle + key failover + resumable SQLite cache (reuse the
+   `CACHE_VERSION`-keyed pattern from Phase 3)
+4. Score the 12 `unanswerable` questions: does the system decline instead of
+   hallucinating? (excluded from Phase 3 retrieval metrics by design)
+5. Replace token-overlap functions in `evaluation.py` with real metrics
+
+Then Phase 5 (optional reranker/ablations) and Phase 6 (charts + README
+lead-with-results + deploy prep). Ground rules: one commit per phase, wait
+for user confirmation between phases, never invent numbers.
+
+**Env notes:** `.venv/Scripts/python.exe`; Qwen model already downloaded
+(cache warm); run eval with `.venv/Scripts/python.exe -m eval.run_retrieval_eval`.
 
 ---
 
@@ -282,6 +367,13 @@ of questions with at least one ground-truth (source, page) chunk in top-K.
   (+0.028 Hit@3) is modest. Numbers come from `results/retrieval_summary.csv`.
 - The 12 `unanswerable` questions are excluded here (no evidence exists to
   retrieve); they are scored in Phase 4 on whether the system declines.
+
+**Resume bullet (draft, from these real numbers):**
+> Built a hybrid RAG retrieval system (Chroma dense + BM25 + Reciprocal Rank
+> Fusion) and a reproducible evaluation harness; hybrid retrieval improved
+> Hit@5 from 77.8% to 80.6% and Hit@10 from 83.3% to 91.7% over a 48-question
+> benchmark across 2 documents, with the largest gains on multi-chunk
+> questions (83.3% → 91.7% Hit@5).
 
 ### What We Have Achieved (Phases 0B-3 Complete)
 
