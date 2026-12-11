@@ -1,0 +1,1005 @@
+
+===== PAGE 1 =====
+Deep learning-based approach to diagnose lung cancer using 
+CT-scan images
+Mohammad Q. Shatnawi *
+ , Qusai Abuein , Romesaa Al-Quraan
+Faculty of Computer and Information Technology, Jordan University of Science and Technology, Irbid, Jordan
+ARTICLE INFO
+Keywords:
+Enhanced Convolutional Neural Networks 
+(CNNs)
+Lung cancer(LC)
+Deep Learning (DL)
+Computed tomography (CT)
+ABSTRACT
+The work in this research focuses on the automatic classification and prediction of lung cancer using computed 
+tomography (CT) scans, employing Deep Learning (DL) strategies, specifically Enhanced Convolutional Neural 
+Networks (CNNs), to enable rapid and accurate image analysis. This research designed and developed pre-trained 
+models, including ConvNeXtSmall, VGG16, ResNet50, InceptionV3, and EfficientNetB0, to classify lung cancer. 
+The dataset was divided into four classes, consisting of 338 images of adenocarcinoma, 187 images of large cell 
+carcinoma, 260 images of squamous cell carcinoma, and 215 normal images. Notably, The Enhanced CNN model 
+achieved an unprecedented testing accuracy of 100 %, outperforming all other models, which included Con-
+vNeXt at 87 %, VGG16 at 99 %, ResNet50 at 94.5 %, InceptionV3 at 76.9 %, and EfficientNetB0 at 97.9 %. The 
+study of this research is considered the first one that hits 100 % testing accuracy with an Enhanced CNN, 
+demonstrating significant advancements in lung cancer detection through the application of sophisticated image 
+enhancement techniques and innovative model architectures. This highlights the potential of Enhanced CNN 
+models in transforming lung cancer diagnostics and emphasizes the importance of integrating advanced image 
+processing techniques into clinical practice.
+1. Introduction
+In the past few years, artificial intelligence has taken a keen interest 
+in discovering the relationship between inputs and outputs, which is 
+obtained from a dynamic resistance signal, rather than finding their 
+relationships using mathematical models without any prior assumptions 
+[1]. Modern artificial intelligence (AI) captures interaction effects and 
+nonlinear relationships [2]. Nowadays a wide range of applications has 
+been developed by artificial intelligence (AI) and expanded into previ-
+ously human experts-only domains, thanks to advances in digitized data 
+acquisition, including clinical decision-making, predictive medicine, 
+patient data analysis, and health services management [3,4].
+Currently, Artificial intelligence has attracted great interest in 
+medicine, especially when used to analyze medical images for diagnostic 
+or predictive purposes [5]. Radiologists interpret medical images, which 
+requires good image quality and good interpretation skills. However, the 
+interpretation of images by humans is limited by the presence of noise, 
+fatigue, aberrations, etc. All of these problems have been solved by de-
+velopments in both imaging and computers based on the use of intelli-
+gence. Artificial intelligence is used in various radiographic tasks, such 
+as risk evaluation, prognosis, diagnosis, detection, and response to 
+treatment, as well as in multi-scale disease detection [6,7]. Machine 
+learning and deep learning are the main technologies that underpin 
+these developments. In the branch of AI known as machine learning, 
+predictions are based on prior data [8,9]. Using the input data, machine 
+learning may change the data in meaningful ways and discover 
+insightful patterns and representations [10]. A subset of machine 
+learning known as deep learning can be defined as a machine learning 
+technique having numerous layers of easy-to-use computational com-
+ponents [8,11].
+In recent years, deep learning has established itself as a leading 
+machine learning tool for detecting objects and for advanced medical 
+image analysis [12]Machine learning algorithms were first applied to 
+the analysis and interpretation of medical images in the middle of the 
+1960s, and they are still in use today [13] to enhance the accuracy and 
+effectiveness of medical imaging interpretation, computer-aided detec-
+tion/diagnosis algorithms were developed [14]. In medical image pro-
+cessing, machine learning is frequently used to detect, classify, and 
+diagnose cancer [12].
+Cancer is a disease when a few of the body’s cells grow out of control 
+* Corresponding author.
+E-mail addresses: mshatnawi@just.edu.jo (M.Q. Shatnawi), qabuein@just.edu.jo (Q. Abuein), rmalqaran20@cit.just.edu.jo (R. Al-Quraan). 
+Contents lists available at ScienceDirect
+Intelligence-Based Medicine
+journal homepage: www.sciencedirect.com/journal/intelligence-based-medicine
+https://doi.org/10.1016/j.ibmed.2024.100188
+Received 7 November 2024; Received in revised form 1 December 2024; Accepted 4 December 2024  
+Intelligence-Based Medicine 11 (2025) 100188 
+Available online 12 December 2024 
+2666-5212/© 2024 The Authors. Published by Elsevier B.V. This is an open access article under the CC BY license ( http://creativecommons.org/licenses/by/4.0/ ). 
+===== PAGE 2 =====
+and spread to other bodily regions [15]. The human body consists of 
+more than 30 trillion cells [16], but when the cells age or become 
+damaged, the human body sends signals to the cells telling them to grow 
+through a process called cell division, which results in new cells that the 
+body needs to function normally [17]. But when the body ignores these 
+signals which tell cells to stop dividing through a process called pro-
+grammed cell death, abnormal cells continue to multiply, leading to the 
+formation of squamous cells known as cancerous tumors [18]. Nearly 
+any part of the human body can develop cancer, and tumors can be 
+classified as either malignant or non (benign) [19]. Malignant tumors, 
+also known as cancerous tumors, can invade or spread to surrounding 
+tissues as well as distant regions of the body, where they might grow into 
+new tumors [20]. However benign tumors do not penetrate or spread to 
+neighboring tissues. Benign tumors typically don’t recur after removal 
+[21].
+In our study, we will focus on one of the popular Malignant 
+cancerous tumors which are one of the leading reasons for mortality 
+around the world which are lung cancer [22]. Cancer of the lung is a 
+malignant tumor that produces uncontrolled growth of cells in the lung’s 
+tissues [23]If left untreated, this tumor may spread to adjacent tissues or 
+other parts of the body [24]. The vast majority of lung cancers are 
+carcinomas [25]. Most lung cancers are caused by tobacco smoke, 
+smoking, air pollution, environmental exposure, mutations, and single 
+nucleotide polymorphisms (SNPs) known to cause lung cancer [26]. 
+When the disease affects the lungs, it leads to Pain, dyspnoea, and 
+anorexia are the most prevalent and severe symptoms, followed by easy 
+weariness, taste alterations, sleep issues, cough, weight gain, and loss of 
+lowest performance status [27].
+Since the past decade, lung cancer has become a sign of fear among 
+people in all countries of the world [28]. Cancer has been described as a 
+deadly chronic disease due to its destructive nature. This disease de-
+velops very quickly, 49%–53 % of the cancer cells are detected in stage 4 
+which is the last advanced stage of the disease, where the percentage of 
+their survival does not exceed 6 % [29]. Patients with lung cancer can 
+increase their chances of survival by a whopping 82 % if they are 
+diagnosed early with stage 1 non-small cell lung cancer. But there are 
+many reasons why it cannot be detected early. The most important 
+reason is that doctors are not able to detect lung cancer manually easily 
+from CT images in a reasonable period [30] due to the poor quality of 
+medical images in addition to several other factors that prevent early 
+detection of the disease, including the lack of sufficient information for 
+diagnosis. Inappropriateness, physician stress, high diagnostic 
+complexity, poor communication between the patient and the physician, 
+and other factors lead to increased medical bills and deterioration of the 
+patient’s health. During this time, the malignant disease may have 
+progressed to dangerous and difficult-to-treat stages.
+As a result, machine detection has become a prerequisite for the early 
+prediction of lung cancer, allowing doctors to diagnose lung cancer early 
+to save patients’ lives. Although previous recent research has achieved 
+satisfactory results when using deep learning models, there is still a need 
+to improve them to a higher level. And the efficiency of the work of the 
+system by increasing the size and realism of the database related to lung 
+cancer [31,32] and improving the accuracy and clarity of the lung 
+cancer image dataset [33], thus achieving better results in terms of time 
+and accuracy to predict this malignancy in the least amount of time and 
+effort.
+This study solves the challenge of automatic classification and pre-
+diction of CT data to distinguish between patients with lung cancer and 
+it is types and healthy subjects. we will use different deep learning al-
+gorithms such as ConvNeXt to train our dataset that will be taken from 
+Kaggle and compare the findings to other previous research results, 
+trying to achieve more accurate and valuable results. before all of that, 
+we will apply Image Enhancement techniques such as (HE, CLAHE, and 
+noise reduction.) preprocessing methodologies such as Augmentation 
+will be used to improve the robustness and generalization of the dataset. 
+This will attempt to bridge the gap of blurring images found in most of 
+the previous research. As a result, an expected accurate model will in-
+crease the chance of survival.
+2. Related works
+In the last decade, growing research used deep learning models to 
+predict Lung Cancer in the early stages. The abundance of these re-
+searchers indicates that lung cancer is an interesting topic. In this 
+chapter, the authors highlight the other researchers’ works.
+2.1. Related work with different datasets
+Ratika et al [34] evaluated performance scores for daily activities 
+with advanced lung cancer based on classification techniques, including 
+Artificial neural network, Logistic Regression, Naive Bayes, Kernel SVM, 
+KNN, and Random Forest. The results showed that Random Forest al-
+gorithms performed well in terms of accuracy at 88 %, and the Artificial 
+neural network was found in the best prediction, giving an accuracy of 
+89 %.
+Shaji et al [35] develop smart computer-aided systems to Improve 
+the accuracy of diagnoses based on machine learning algorithms 
+including Decision Tree, SVC, Logistic Regression, XgBoost, K-Nearest 
+Neighbour, Gradient boosting, and Random Forest. Comparing various 
+methods, the results showed that the logistic regression produced the 
+highest accuracy of 94 %.
+Wan [36]implemented Visual analyses to display the distribution 
+and correlation between the characteristics of patients and lung cancer 
+risk by using machine learning algorithms including logistic regression, 
+K-nearest neighbors, random forest, and decision tree. The results 
+showed that the accuracy values ranged from 84 % to 90 %.
+Al-Tawalbeh et al [37] predicted lung cancer disease based on 
+symptoms that appear in patients by using machine learning algorithms 
+including support vector machine (SVM), K-Nearest Neighbour (KNN), 
+Naïve Bayes, and narrow neural network (NNN) classifiers. The results 
+showed that SVM achieved the highest accuracy with 92.6 % and KNN 
+achieved the lowest accuracy with 85.87 %.
+Zheng et al [38] (KD_ConvNeXt) proposed approach, KD_ConvNeXt, 
+leverages a knowledge distillation mechanism with a Swin Transformer 
+as the teacher network and a ConvNeXt as the student network, 
+achieving a superior classification accuracy of 85.64 % and an F1-score 
+of 0.7717. Our results demonstrate the effectiveness of combining 
+knowledge distillation and convolutional neural networks for lung 
+tumour subtype classification, outperforming existing state-of-the-art 
+methods in terms of accuracy and robustness.
+Doppalapudi et al [39]created multiple survival prediction models 
+by comparing the performance of three of the most common deep 
+learning architectures -Recurrent Neural Networks (RNN), Convolu-
+tional Neural Networks (CNN), and Artificial Neural Networks (ANN)- 
+while comparing the performance of deep learning models against 
+traditional machine learning models. The results showed that The deep 
+learning models outperformed traditional machine learning models 
+across both classifications and regression approaches. they achieved a 
+best of 71.18 % accuracy for the classification approach and Root Mean 
+Squared Error (RMSE) of 13.5 % and R2 value of 0.5 for the regression 
+approach for the deep learning models while the traditional machine 
+learning models saturated at 61.12 % classification accuracy and 14.87 
+% RMSE in regression.
+Chaunzwa et al [40] proposed a radiomics technique to predict 
+non-small cell lung cancer (NSCLC) tumor histology from non-invasive 
+standard-of-care computed tomography (CT) data (CNNs) by using 
+convolutional neural networks. The results showed that the 
+best-performing CNN with an accuracy of 0.71(p = 0.018) functioned as 
+a robust probabilistic classifier in heterogeneous test sets, with quali-
+tatively interpretable visual explanations for its predictions, according 
+to the findings.
+Beck et al [41]the author applied Deep learning-based AI algorithms 
+M.Q. Shatnawi et al.                                                                                                                                                                                                                           Intelligence-Based Medicine 11 (2025) 100188 
+2 
+===== PAGE 3 =====
+using convolutional neural networks (CNN) for pulmonary nodule (PN) 
+detection and classification. The results show that Deep Cubical Nodule 
+Transfer Learning Algorithm (DeepCUBIT) outperformed Deep 3D CNN 
+without transfer learning by a wide margin. This finding highlights the 
+importance of transfer learning in the training of domains that predict 
+lymphovascular invasion (LVI) or nodal involvement of nodules.
+Wang et al [42]proposed a Deep Learning method based on 
+Dual-scale Categorization (DSC) with two VGG16 neural networks, one 
+network for each scale, to evaluate PD-L1 expression critically. The 
+result showed that the DSC-based deep learning technique had an 88 % 
+pathologist concordance, which was greater than the 1-scale 
+categorization-based method’s 83 % concordance.
+2.2. Related work with the same and similar dataset
+The authors in Ref. [43]used a unique Deep Learning (DL) based 
+method to identify lung cancer in four categories: large cell carcinoma, 
+adenocarcinoma, squamous cell carcinoma, and normal cell. The models 
+are trained with 1000 lung CT scan images. The dataset was collected 
+from Kaggle chest CT-scan images. We provided a unique Deep Learning 
+(DL) based method that was suggested by modifying the DenseNet201 
+model and adding layers to the original DenseNet framework to identify 
+lung cancer disease. The best features retrieved from DenseNet201 were 
+chosen using two feature selection techniques, and these features were 
+then applied to several ML classifiers. Confusion matrix, ROC curve, 
+Cohen’s Matthews Correlation Coefficient (MCC), Kappa score (KS), 
+5-fold technique, and p-value were used to assess the system’s perfor-
+mance. The result showed that the suggested system reached a high 
+accuracy of 100 %, and an average accuracy of 95 % after using a 5-fold 
+technique, a p-value of less than 0.001.
+The authors in Ref. [44]used deep learning techniques. The models 
+were trained with 1000 lung CT scan images, collected from Kaggle 
+chest CT scan images. We provided deep learning approaches, including 
+VGG16, InceptionV3, and Resnet50. The technique comprises accuracy 
+levels and loss values. The result showed that the proposed CNN model 
+achieves a better accuracy of 94.2 %, GG16 accuracy is 88.5 %, Incep-
+tionV3 accuracy is 91.4 %, and Resnet50 accuracy is 91.4 %.
+The authors in Ref. [45] used deep learning techniques. This 
+Fig. 1. Study Flow chart.
+M.Q. Shatnawi et al.                                                                                                                                                                                                                           Intelligence-Based Medicine 11 (2025) 100188 
+3 
+===== PAGE 4 =====
+approach employs a collaborative deep learning (CDL) model to 
+distinguish between cancerous and non-cancerous nodules in chest CT 
+scans, leveraging limited available data. The models are trained with 
+1000 lung CT scan images. The dataset was collected from Kaggle chest 
+CT-scan images. We provided a CDL deep-learning learning approach 
+the CDL sub-model incorporates six feature patches to refine a network 
+previously trained with ResNet-50. The technique comprises accuracy 
+levels. The result showed that the proposed CDL model demonstrated a 
+high accuracy of 93.24 %.
+The authors in Ref. [46] used deep learning techniques. This 
+research focuses on classifying lung cancer cells based on tumor cells, 
+shapes, and biological traits in images processed through convolutional 
+layers, and further classifies them into adenocarcinoma, large cell car-
+cinoma, squamous cell carcinoma, or normal cell carcinoma. The models 
+are trained with 1000 lung CT scan images. The dataset was collected 
+from Kaggle chest CT-scan images. We provided Normalizer-Free Net-
+works (NFNets) and EfficientNetB4, which are trained, validated, and 
+tested over CT-Scan images. The technique comprises accuracy levels. 
+The result showed that NFNets model classifies lung cancer images with 
+96 % accuracy and EfficientNetB4 with 94 % accuracy.
+The authors in Ref. [47] used deep learning techniques. identify 
+lung cancer in a dataset into the cases on the slides as one of three 
+classes: normal, benign, or malignant. A computer system has been 
+proposed that utilizes advanced image processing and computer-vision 
+methods. The models are trained with more than 1100 lung CT scan 
+images. The dataset was collected in two Iraqi hospitals and devel-
+opment/analysis of the IQ-OTH/NCCD lung cancer Kaggle dataset. We 
+provided a support vector machine (SVM) after applying 
+image-processing (feature extraction, image enhancement, and image 
+segmentation, techniques)/computer-vision techniques. several SVM 
+kernels and feature extraction techniques are evaluated. The result 
+showed that the highest accuracy achieved by using this procedure on 
+the new dataset was 89.8 % accuracy.
+The authors [48] used deep learning techniques. identify lung 
+cancer in a dataset into three classes: normal, benign, or malignant. a 
+Computer-aided system introduced for detecting lung cancer. The 
+models are trained with more than 1100 lung CT scan images. The 
+dataset was collected in two Iraqi hospitals and development/analysis of 
+the IQ-OTH/NCCD lung cancer Kaggle dataset. We provided a con-
+volutional neural network technique with AlexNet architecture. several. 
+The result showed that the model gives a high accuracy up to 93.5 %.
+3. Research and thesis methodology
+3.1. Used methodology
+This chapter outlines the workflow of our study, which is depicted in 
+Fig. 1. The workflow commences with data loading and culminates with 
+the development and training of predictive models for lung cancer. 
+Specifically, we will first detail the data loading process, followed by an 
+explanation of the image enhancement techniques and data pre-
+processing steps employed. Additionally, we will describe the con-
+struction of our predictive models designed to diagnose Lung cancer 
+disease (see Fig. 2).
+3.2. Data loading
+The dataset is obtained from Kaggle, a popular platform that hosts a 
+diverse range of datasets for data science. It includes the "Chest CT-Scan 
+Images Dataset," which is designed to aid research in medical imaging 
+analysis, especially for lung diseases. Compiled by researcher Moham-
+mad Hany, this dataset consists of 1000 CT scan images representing 
+various types of lung cancer, available in both.png and.jpg formats. It is 
+divided into three subsets: training, testing, and validation, and cate-
+gorizes the images into four classes: Adenocarcinoma, Large cell carci-
+nomas, Squamous cell carcinomas, and Normal cells. Visuals in the 
+dataset provide examples of different lung cancers and a comparison 
+with non-lung cancers.
+Fig. 2. CT scan images for lung cancer patients with it types taken from the Dataset [49].
+Fig. 3. CT scan image for non-lung cancer patient taken from the Dataset [49].
+M.Q. Shatnawi et al.                                                                                                                                                                                                                           Intelligence-Based Medicine 11 (2025) 100188 
+4 
+===== PAGE 5 =====
+3.3. Image enhancement techniques
+CT images often suffer from degradation due to factors like noise, low 
+contrast, and blurring, which compromise their clarity and representa-
+tion of the subject. These issues are typically linked to low radiation 
+doses and subpar enhancement algorithms. To improve CT image 
+quality, various techniques can be employed to reduce noise, enhance 
+contrast, and optimize overall image clarity. Critical to achieving the 
+best results is the careful adjustment of these techniques based on the 
+specific characteristics of the images and the desired enhancement level. 
+Effective medical image enhancement, which includes methods such as 
+histogram equalization (HE) and contrast-limited adaptive histogram 
+equalization (CLAHE), is essential for helping physicians make accurate 
+diagnoses by improving image visibility and providing more detailed 
+information (see Fig. 3).
+Fig. 4. CT scan image before and after applying the MF technique [49].
+Fig. 5. CT scan image before and after applying the HE technique [49].
+Fig. 6. CT scan image before and after applying the CLAHE technique [49].
+M.Q. Shatnawi et al.                                                                                                                                                                                                                           Intelligence-Based Medicine 11 (2025) 100188 
+5 
+===== PAGE 6 =====
+3.3.1. Median Filter (MF)
+The median filter is a noise reduction technique that replaces 
+abnormal pixel values with a median value from surrounding pixels, 
+effectively removing salt-and-pepper and Gaussian noise. It can be used 
+as a preprocessing step for CT scan images to reduce noise and prepare 
+the image for further enhancement, improving image quality [50]. Fig. 4
+illustrates an example CT scan image from the dataset before and after 
+applying the Median Filter technique.
+3.3.2. Histogram Equalization (HE)
+Histogram Equalization (HE) is a method used to enhance the 
+contrast and brightness of an image, improving the visibility of struc-
+tures and details [51]. It adjusts the distribution of pixel values to in-
+crease the dynamic range of the histogram [52]. HE is especially 
+effective for low-contrast images, such as CT scans [51]. When applied 
+after noise reduction, HE can significantly enhance the overall appear-
+ance of the image. Fig. 5 demonstrates a CT scan image from the dataset 
+before and after applying the Histogram Equalization technique.
+3.3.3. Contrast Limited Adaptive Histogram Equalization (CLAHE)
+CLAHE (Contrast Limited Adaptive Histogram Equalization) is a 
+technique that enhances image contrast and details by dividing the 
+image into small regions. It can be used after Histogram Equalization to 
+improve specific areas of an image. The CLAHE process involves 5 steps: 
+histogram adjustment, mapping function application, and bilinear 
+interpolation to remove block artifacts. By dividing the image into 64 
+blocks, each 8x8 pixels in size, CLAHE enhances contrast and details 
+[53]. It also limits contrast amplification in homogeneous regions to 
+prevent noise amplification [50,54]. Fig. 6 illustrates an example of a CT 
+scan image from the dataset before and after applying the CLAHE 
+technique.
+3.3.4. Morphological Operators (MO)
+Morphological operations can be used to further enhance image 
+Fig. 7. CT scan image before and after applying the Dilation and Erosion techniques [49].
+Fig. 8. Training, testing, and validating data distribution for each type [49].
+M.Q. Shatnawi et al.                                                                                                                                                                                                                           Intelligence-Based Medicine 11 (2025) 100188 
+6 
+===== PAGE 7 =====
+details and contrast, particularly after applying CLAHE [55]. Dilation 
+increases the visibility of features and fills in small gaps, while Erosion 
+removes small objects and islands, allowing only substantive features to 
+remain. These filters are effective in edge detection, refining the 
+enhancement process by combining dilation and erosion [56]. This 
+technique is commonly used in medical imaging to sharpen photos by 
+finding edges using gradient-based operators and applying morpholog-
+ical filters. Fig. 7 illustrates an example of a CT scan image from the 
+dataset before and after applying the Dilation and Erosion techniques.
+3.4. Data pre-processing
+3.4.1. Data augmentation
+The data augmentation technique enhances the volume and 
+complexity of training data for lung cancer detection using CT scan 
+images. It aims to fine-tune model parameters, reduce the gap between 
+training and validation sets, and lower validation error, especially when 
+dealing with small datasets and variability in image acquisition. This 
+study applies several augmentation strategies: 
+• Resizing: Adjusting CT scan images to a fixed size of 224x224 pixels 
+to improve computational efficiency.
+• Shear Range: Implementing a 20 % shear transformation to improve 
+the model’s robustness to angled lesions.
+• Horizontal Flip: Flipping images horizontally to help the model 
+recognize lesions from different orientations.
+• Vertical Flip: Flipping images vertically for improved recognition of 
+lung lesions.
+• Rescale: Normalizing pixel values to a range of 0–1 to enhance the 
+model’s learning of robust features and minimize overfitting.
+These strategies increase training data diversity and enhance model 
+generalizability, leading to better performance on unseen data, which is 
+critical for accurate lung cancer diagnosis and treatment.
+3.5. Models building
+This section details the development of models for predicting lung 
+cancer from the provided datasets. An Enhanced Convolutional Neural 
+Network (CNN) was created and developed, alongside the use of pre- 
+trained models such as ConvNeXtSmall, Vgg16, ResNet50, 
+InceptionV3, and EfficientNetB0. The dataset of 1000 CT scans was 
+randomly shuffled and divided into varying-sized training, testing, and 
+validation sets, with the distribution depicted in Fig. 8.
+3.5.1. Enhanced CNN model architecture
+One kind of neural network model that is especially well suited for 
+image classification tasks and analysis of visual imagery is the con-
+volutional neural network (CNN). It has demonstrated greater profi-
+ciency in a range of tasks, such as object recognition, picture 
+classification, and medical image analysis, which may be used to iden-
+tify lung cancer in CT scan images, among other things (83,84).
+This research introduces a multi-class lung abnormality classifier 
+using a customized Convolutional Neural Network (CNN) architecture, 
+comprising a total of eight layers. 
+1. Layer 1: A convolutional layer with 64 filters (3x3) and ReLU acti-
+vation extracts features from input images with a shape of (224, 224, 
+3), followed by a max-pooling layer (2x2) to reduce spatial 
+dimensions.
+2. Layer 2: Another convolutional layer featuring 32 filters (3x3) with 
+ReLU activation, succeeded by another max-pooling layer (2x2) for 
+further dimensionality reduction.
+3. Layer 3: A similar convolutional layer with 32 filters (3x3) and ReLU 
+activation, followed by a dropout layer with a rate of 0.4 to combat 
+overfitting.
+4. Layer 4: A dropout layer helps further mitigate overfitting.
+5. Layer 5: The output from the convolutional layers is flattened into a 
+1D array for the dense layers.
+6. Layer 6: A dense layer with 256 neurons and ReLU activation con-
+nects the previous layers and extracts more features, followed by 
+another dropout layer (0.4) to prevent overfitting.
+7. Layer 7: A dense layer with 128 neurons and ReLU activation.
+8. Layer 8: The final dense layer, consisting of 4 neurons with a SoftMax 
+activation function, produces a probability distribution over the 
+output classes. The model architecture is visualized in Fig. 9.
+3.5.2. ConvNeXtSmall model architecture
+Facebook AI Research (FAIR) unveiled ConvNeXt, a kind of neural 
+network architecture, in 2022 [58]. It is a next-generation convolutional 
+neural network design that has been more and more well-liked in the last 
+few years, especially for computer vision applications like object 
+Fig. 9. Enhanced CNN model architecture of lung cancer prediction.
+M.Q. Shatnawi et al.                                                                                                                                                                                                                           Intelligence-Based Medicine 11 (2025) 100188 
+7 
+===== PAGE 8 =====
+Fig. 10. ConvNeXtSmall model architecture of lung cancer prediction [60].
+Fig. 11. ResNet50 model architecture of Lung cancer prediction [64].
+Fig. 12. VGG16 model architecture of Lung Cancer prediction [67].
+M.Q. Shatnawi et al.                                                                                                                                                                                                                           Intelligence-Based Medicine 11 (2025) 100188 
+8 
+===== PAGE 9 =====
+identification and picture categorization [59].
+ConvNeXtSmall is a pre-trained model utilized for predicting lung 
+cancer from CT scan images. Introduced in 2022, it is a smaller and more 
+efficient variant of the ConvNeXt architecture, featuring a convolutional 
+neural network (CNN) with 50 layers, including depth-wise separable 
+convolutions and channel shuffle capabilities for effective feature 
+extraction. The model includes a pooling layer to reduce spatial di-
+mensions and two fully connected (FC) layers for classification, 
+outputting values between 0 and 4 to indicate lung cancer classification.
+In this study, the ConvNeXtSmall model served as the base, enhanced 
+with additional layers, including dropout layers, batch normalization, 
+and dense layers with ReLU activation. The model was compiled using 
+the Adam optimizer and categorical cross-entropy loss function, and it 
+was trained for 150 epochs. The model architecture is illustrated in 
+Fig. 10.
+3.5.3. ResNet50 model architecture
+In 2015, Microsoft Research introduced the Residual Neural Network 
+(ResNet) architecture to solve the issue of disappearing gradients in deep 
+neural networks [61]. ResNet50 is a specific variation of the ResNet 
+architecture that uses shortcut connections called residual connections 
+[62]. Therefore, a ResNet model with 50 layers is referred to as 
+ResNet50 [63].
+The ResNet50 model was employed as a pre-trained model for pre-
+dicting lung cancer in this study due to its efficiency in extracting high- 
+quality image features. It contains fifty convolutional layers, one pooling 
+Fig. 13. EfficientNetB0 Modified model architecture of Lung Cancer prediction [70].
+Fig. 14. InceptionV3 model architecture of Lung Cancer prediction [74].
+Table 1 
+The Percentages and Number of images in the training, testing, and validating 
+dataset.
+Dataset Number of Images Splitting percentage
+Training set 613 70 %
+Testing set 315 20 %
+Validating set 72 10 %
+M.Q. Shatnawi et al.                                                                                                                                                                                                                           Intelligence-Based Medicine 11 (2025) 100188 
+9 
+===== PAGE 10 =====
+layer, and two fully connected (FC) layers. The pooling layer helps 
+summarize features, reduce parameters, speed up computation, and 
+mitigate overfitting, while the convolutional layers focus on feature 
+extraction. The FC layers perform classification based on the extracted 
+features.
+In the initial training phase, 70 % of the lung scans were used to train 
+the original ResNet50 model, and its performance was evaluated on the 
+remaining 30 %. The model was built using the binary cross-entropy loss 
+function and the Adam optimizer and trained for 150 iterations. During 
+classification, filters are applied to the images, and the SoftMax layer 
+generates output values between 0 and 1 to indicate the likelihood of 
+lung cancer presence. As illustrated in Fig. 11 the trained model effec-
+tively identifies lung cancer in CT scan images by analyzing the input 
+data and producing classification results.
+3.5.4. VGG16 model architecture
+The VGG16 model, which consists of 16 trainable weight layers—13 
+convolutional layers and 3 fully connected layers—is renowned for its 
+simplicity and efficacy. Little 3x3 filters with a stride of 1 and a padding 
+of 1 are used in the convolutional layers of the VGG16 architecture [65,
+66].
+VGG16 is a widely used deep learning model known for its strong 
+performance in image recognition, particularly beneficial for small 
+datasets and understanding network architecture. Its deep convolutional 
+neural network design enables effective pattern recognition in medical 
+images, such as CT scans and chest X-rays, making it suitable for iden-
+tifying features indicative of lung cancer, like nodules or tumors. In this 
+study, the VGG16 model was employed as a pre-trained model for pre-
+dicting lung cancer from CT scan images. Modifications included 
+freezing the initial layers and focusing on the prediction layers. The 
+architecture comprises five convolutional blocks with convolutional and 
+pooling layers, followed by dense layers, including ReLU, dropout, and a 
+Fig. 15. Sample of CT scan images from the training dataset.
+Fig. 16. Sample of CT scan images from the testing dataset [49].
+Table 2 
+Training hyperparameters and loss function for training.
+Hyperparameter Value
+Optimizer Adam
+Loss function categorical_crossentropy
+Metrics accuracy, precision, recall
+Early Stopping True
+Patience 20
+Number of epochs 150
+Batch size (default: 32)
+Table 3 
+Confusion Matrix [57].
+Predictive Class Positives Predictive Class Negative
+Actual Class Positives True Positive (TP) False Negative (FN)
+Actual Class Negative False Positive (FP) True Negative (TN)
+Table 4 
+The average of the Performance Measures results for the models.
+Models Precision (%) Recall (%) F1-Score (%) Accuracy (%)
+Enhanced CNN 99.2 % 98.0 % 98.4 % 100 %
+ConvNeXt 86.7 % 89.5 % 88.0 % 87 %
+VGG16 99.1 % 98.4 % 99.6 % 99 %
+ResNet50 93.1 % 76.4 % 85.2 % 94.5 %
+IneseptionV3 48.5 % 93.2 % 77.1 % 76.9 %
+EfficientNetB0 99.5 % 99.2 % 99.6 % 97.9 %
+M.Q. Shatnawi et al.                                                                                                                                                                                                                           Intelligence-Based Medicine 11 (2025) 100188 
+10 
+===== PAGE 11 =====
+final SoftMax layer for cancer probability prediction.
+The model was trained on a dataset of lung CT images, using 70 % for 
+training and 30 % for validation, with the Adam optimizer and cate-
+gorical cross-entropy loss function. Early stopping was implemented 
+with a patience of 20 epochs to avoid overfitting. Model performance 
+was evaluated using accuracy, precision, recall, and loss metrics, with 
+the architecture depicted in Fig. 12.
+3.5.5. EfficientNetB0 model architecture
+Compared to other state-of-the-art convolutional neural network 
+(CNN) architectures, EfficientNet has distinguished itself as a top- 
+performing CNN design due to its exceptional capacity to produce 
+high accuracy with notably lower processing requirements and 
+parameter counts [68]. Because of this special quality, it’s a desirable 
+choice in situations when computing power is scarce, like in embedded 
+systems or mobile devices [69].
+The EfficientNetB0 model was utilized as a pre-trained base for lung 
+cancer classification due to its high accuracy and computational effi-
+ciency in image tasks. Modifications included adding Global-
+AveragePooling2D and Dropout layers to address overfitting and 
+enhance model robustness. The model was trained on 70 % of a lung CT- 
+scan image dataset and evaluated on the remaining 30 %, using the 
+Adam optimizer and categorical cross-entropy loss function. Designed 
+for 224x224x3 input images, it employs multiple convolutional layers 
+with a 3x3 receptive field for feature extraction and was trained for 100 
+epochs., with its architecture detailed in Fig. 13.
+Fig. 17. Comparison of Performance Accuracy for all models.
+Fig. 18. The Enhanced CNN model Accuracy and Loss during training and testing.
+M.Q. Shatnawi et al.                                                                                                                                                                                                                           Intelligence-Based Medicine 11 (2025) 100188 
+11 
+===== PAGE 12 =====
+3.5.6. InceptionV3 model architecture
+For a variety of computer vision applications, such as object detec-
+tion, in computer vision, the Inception V3 model has shown to be an 
+invaluable resource, especially when it comes to the interpretation of 
+medical images [71,72]. It is a valuable option for several applications, 
+such as object recognition, segmentation, and image captioning, due to 
+its capacity to extract characteristics from images [73].
+The InceptionV3 model was used as a pre-trained framework to 
+predict lung cancer from medical images. The initial layers were frozen 
+to retain pre-trained knowledge while focusing on the prediction layers. 
+InceptionV3 features 92 layers, including convolutional, pooling, and 
+concatenation operations, with a final SoftMax layer that provides a 
+probability score for classification as lung cancer or normal lung. The 
+model was trained on 70 % of the dataset and evaluated on the 
+remaining 30 %, utilizing the Adam optimizer and categorical cross- 
+entropy loss function over 150 epochs. Early stopping was imple-
+mented to halt training if validation loss plateaued for 20 consecutive 
+epochs. The trained model successfully classified CT scan images of lung 
+cancer patients, as illustrated in Fig. 14.
+4. Experiments and results
+To achieve the study’s objectives, two experiments were conducted 
+to detect lung cancer from chest CT scan images. The first involved 
+creating an Enhanced Convolutional Neural Network (CNN) from 
+scratch, while the second used five pre-trained mod-
+els—ConvNeXtSmall, VGG16, ResNet50, InceptionV3, and Effi-
+cientNetB0—optimized for the dataset. Model performance was then 
+evaluated using a testing dataset. The experiments were coded in Py-
+thon, known for its readability and versatility, and executed on the 
+Kaggle platform, which offers a diverse range of datasets for research 
+purposes.
+4.1. Experiment dataset
+The dataset was categorized into four classes: adenocarcinoma (338 
+images), large cell carcinoma (187 images), squamous cell carcinoma 
+(260 images), and normal (215 images). The dataset was divided as 
+follows: 70 % for training, 20 % for testing, and 10 % for validation as 
+shown in Table 1. Additionally, Fig. 15 presents samples from the 
+Fig. 19. The ConvNeXtSmall model Accuracy and Loss during training and testing.
+Fig. 20. The VGG16 model Accuracy and Loss during training and testing.
+M.Q. Shatnawi et al.                                                                                                                                                                                                                           Intelligence-Based Medicine 11 (2025) 100188 
+12 
+===== PAGE 13 =====
+training dataset, while Fig. 16 shows samples from the testing dataset.
+4.2. Hyperparameters
+A specific set of hyperparameters was selected to optimize model 
+performance. The training was conducted over 150 epochs with early 
+stopping to prevent overfitting, monitoring validation loss, and stopping 
+if no improvement was observed after 20 epochs. While the default input 
+size was 224x224 for most models, the ConvNeXt model utilized an 
+increased size of 256x256 to assess performance benefits. The Adam 
+optimizer with a standard learning rate facilitated stable training. 
+Metrics such as categorical_crossentropy loss, accuracy, precision, and 
+recall were used to evaluate model effectiveness. These hyper-
+parameters were essential in achieving high-quality results. Table 2
+presents the training hyperparameters and loss functions utilized.
+4.3. Performance evaluation metrics
+The performance of our models was evaluated using a confusion 
+matrix, which is effective for assessing classification accuracy. Our study 
+focused on four classes: adenocarcinoma, large-cell carcinoma, squa-
+mous cell carcinoma, and normal lung tissue. The confusion matrix 
+summarizes predictions, providing counts for True Positives (TP), True 
+Negatives (TN), False Positives (FP), and False Negatives (FN). TP counts 
+correct predictions for any of the cancer types or normal tissue, while TN 
+indicates accurate non-cancer predictions. FP and FN represent incorrect 
+predictions for the respective classes. Table 3 presents the confusion 
+matrix for our study.
+We used four key metrics—accuracy, precision, recall, and F1- 
+score—to evaluate the performance of our classification model for pre-
+dicting four classes: adenocarcinoma, large cell carcinoma, squamous 
+cell carcinoma, and normal tissue. These metrics are defined as follows: 
+Fig. 21. The ResNet50 model Accuracy and Loss during training and testing.
+Fig. 22. The InceptionV3 model Accuracy and Loss during training and testing.
+M.Q. Shatnawi et al.                                                                                                                                                                                                                           Intelligence-Based Medicine 11 (2025) 100188 
+13 
+===== PAGE 14 =====
+1. Accuracy: measures the proportion of correctly classified instances 
+(Equation (1)).
+2. Recall: indicates the proportion of true positive predictions among 
+actual positive cases (Equation (2)).
+3. Precision: represents the proportion of true positive predictions 
+among all positive predictions (Equation (3)).
+4. F1-Score: is the harmonic mean of precision and recall, providing a 
+balanced assessment (Equation (4)).
+Accuracy = TP/(TP + FP)                                                               (1)
+Recall = TP/(TP + FN)                                                                   (2)
+Precision = TP/(TP + FP)                                                               (3)
+F1-Score= (2 * Precision * Recall / (Precision + Recall))                    (4)
+These metrics offer a comprehensive evaluation of the model’s pre-
+dictive capabilities. Collectively, they evaluate the model’s reliability 
+and effectiveness in clinical applications where accurate diagnosis is 
+essential.
+4.4. Models results
+After training our models on the training dataset. we tested it using 
+the testing and validation datasets, which comprised 30 % of the images. 
+We evaluated the performance of our models using accuracy, recall, 
+precision, and F1-score metrics. As well as we calculate the accuracy, 
+recall, precision, and F1-score metrics for the whole model.
+Table 4 compares the performance of several models for lung cancer 
+diagnosis based on metrics such as Precision, Recall, F1-Score, and Ac-
+curacy. The Enhanced CNN model excels with 100 % accuracy, 99.2 % 
+precision, 98.0 % recall, and an F1-score of 98.4 %, indicating its strong 
+ability to accurately detect cases while minimizing errors. VGG16 fol-
+lows closely, achieving 99 % accuracy and high scores in precision and 
+F1-score. EfficientNetB0 also performs well, with the highest precision 
+(99.5 %) and strong recall. ResNet50 shows moderate results, especially 
+with lower recall, while ConvNeXt has a balanced but lower overall 
+performance. Lastly, InceptionV3 ranks the lowest, with significantly 
+low precision and accuracy. Overall, Enhanced CNN is highlighted as the 
+most effective model for lung cancer diagnosis. Fig. 17 illustrates a 
+Comparison of the Performance accuracy of our Models. The findings 
+suggest that all the models developed in this study exhibited promising 
+results. Notably, the Enhanced CNN model demonstrated exceptional 
+performance, achieving an accuracy of 100 %, which surpassed the pre- 
+trained traditional deep learning models. In comparison, the VGG16 and 
+EfficientNetB0 models achieved accuracies of 99 % and 97.9 %, 
+respectively, representing the highest accuracy among pre-trained 
+models. These results indicate that these models can be relied upon to 
+predict lung cancer disease accurately.
+Fig. 18 presents the accuracy and loss curves for the proposed CNN 
+model during testing and validation. The model achieved an impressive 
+accuracy of 100 %, with a gradual decrease in loss throughout the 
+training and testing phases, indicating strong performance. The loss 
+metric, which measures the difference between predicted and actual 
+values, is essential for assessing the model’s fit to the data and guiding 
+potential improvements.Fig. 19 shows the accuracy and loss curves 
+during the training and validation phases of our ConvNeXtSmall model. 
+The final model achieved a high accuracy of 86 %, and the model loss 
+decreased gradually during the training and testing process, indicating a 
+very good performance. Fig. 20 shows the accuracy and loss curves 
+during the training and validation phases of our VGG16 model. The final 
+model achieved a high accuracy of 99 %, and the model loss decreased 
+gradually during the training and testing process, indicating a high 
+performance. Fig. 21 shows the accuracy and loss curves during the 
+training and validation phases of our ResNet50 model. The final model 
+achieved a high accuracy of 94.5 %, and the model loss decreased 
+gradually during the training and testing process, indicating a strong 
+performance. Fig. 22 shows the accuracy and loss curves during the 
+training and validation phases of our InceptionV3 model. The final 
+model achieved a good accuracy of 76.9 %, and the model loss decreased 
+gradually during the training and testing process, indicating a good 
+performance. Fig. 23 shows the accuracy and loss curves during the 
+training and validation phases of our EfficientNetB0 model. The final 
+model achieved a good accuracy of 76.9 %, and the model loss decreased 
+gradually during the training and testing process, indicating a high 
+performance.
+5. Conclusion
+In the last century, lung cancer has emerged as a major global health 
+concern, contributing to 13–14 % of cancer diagnoses and presenting a 
+significant challenge due to its rapid progression and high mortality 
+rates, particularly in advanced stages. Early detection is crucial, as 
+survival rates can increase dramatically with timely diagnosis. However, 
+current challenges such as poor image quality, physician stress, inade-
+quate information, and ineffective communication often hinder early 
+detection, leading to escalated medical costs and further deterioration of 
+patient health.
+In this study, we aimed to address these issues by developing 
+Fig. 23. The EfficientNetB0 model Accuracy and Loss during training and testing.
+M.Q. Shatnawi et al.                                                                                                                                                                                                                           Intelligence-Based Medicine 11 (2025) 100188 
+14 
+===== PAGE 15 =====
+advanced models for the automatic classification and prediction of lung 
+cancer from chest CT scan images. Utilizing a dataset of 1000 CT scans 
+sourced from Kaggle, we achieved a training-test split of 70 % and 30 %, 
+respectively, with balanced representation across various cancer types 
+(Adenocarcinoma, Large Cell Carcinoma, Squamous Cell Carcinoma, 
+and Normal). Our customized Convolutional Neural Network (CNN) 
+model achieved an unprecedented 100 % testing accuracy, out-
+performing existing models, and marking a significant advancement in 
+lung cancer detection research, particularly through the application of 
+innovative enhancement techniques and the implementation of 
+ConvNeXt.
+Our findings underscore the importance of artificial intelligence 
+techniques in medical imaging, particularly in enhancing the early 
+detection of lung cancer. Despite facing challenges such as limited high- 
+quality data and technical constraints, our research contributes valuable 
+insights into improved methodologies for lung cancer classification and 
+prediction. By bridging existing gaps in the field, this study represents a 
+pivotal step toward more effective diagnostic tools that can assist 
+healthcare professionals in combating lung cancer in its early stages. 
+Thus, we hope our findings will foster further research and develop-
+ment, ultimately leading to improved patient outcomes and survival 
+rates.
+CRediT authorship contribution statement
+Mohammad Q. Shatnawi: Supervision, Resources, Project admin-
+istration, Conceptualization. Qusai Abuein: Writing – review & editing, 
+Project administration, Methodology. Romesaa Al-Quraan: Writing – 
+original draft, Software, Investigation, Data curation.
+Declaration of competing interest
+All authors declare that they have no known competing financial 
+interests, personal relationships, or affiliations that could have influ-
+enced the work presented in this research.
+References
+[1] Zaharuddin MFA, Kim D, Rhee S. An ANFIS based approach for predicting the weld 
+strength of resistance spot welding in artificial intelligence development. J Mech 
+Sci Technol 2017;31(11):5467–76. https://doi.org/10.1007/S12206-017-1041-0. 
+Nov. 2017.
+[2] Xin Z, Yansong Z, Guanlong C. Model optimization of artificial neural networks for 
+performance predicting in spot welding of the body galvanized DP steel sheets. Lect 
+Notes Comput Sci 2006;4221(LNCS-I):602–5. https://doi.org/10.1007/11881070_ 
+82/COVER.
+[3] Loh HW, Ooi CP, Seoni S, Barua PD, Molinari F, Acharya UR. Application of 
+explainable artificial intelligence for healthcare: a systematic review of the last 
+decade (2011–2022). Comput Methods Progr Biomed Nov. 2022;226:107161. 
+https://doi.org/10.1016/J.CMPB.2022.107161.
+[4] Yu KH, Beam AL, Kohane IS. Artificial intelligence in healthcare. Nat Biomed Eng 
+2018;2(10):719–31. https://doi.org/10.1038/s41551-018-0305-z. Oct. 2018.
+[5] REVIEW: evaluation of artificial intelligence tools for diagnostic or predictive 
+analysis park and han”, doi: 10.1148/radiol.2017171920.
+[6] Giger ML. Machine learning in medical imaging. J Am Coll Radiol Mar. 2018;15(3): 
+512–20. https://doi.org/10.1016/J.JACR.2017.12.028.
+[7] Elaraby A. Quantum medical images processing foundations and applications. IET 
+Quantum Communication 2022. https://doi.org/10.1049/QTC2.12049.
+[8] Baduge SK, et al. Artificial intelligence and smart vision for building and 
+construction 4.0: machine and deep learning methods and applications. Autom 
+ConStruct Sep. 2022;141:104440. https://doi.org/10.1016/J. 
+AUTCON.2022.104440.
+[9] Ko ZYG, Li Y, Liu J, Ji H, Qiu A, Chen N. DOTnet 2.0: deep learning network for 
+diffuse optical tomography image reconstruction. Intell Based Med Jan. 2024;9: 
+100133. https://doi.org/10.1016/J.IBMED.2023.100133.
+[10] Janiesch C, Zschech P, Heinrich K. Machine learning and deep learning. Electron 
+Mark Sep. 2021;31(3):685–95. https://doi.org/10.1007/S12525-021-00475-2/ 
+TABLES/2.
+[11] Martinelli DD. Machine learning for metabolomics research in drug discovery. 
+Intell Based Med Jan. 2023;8:100101. https://doi.org/10.1016/J. 
+IBMED.2023.100101.
+[12] Pacal I, Karaboga D, Basturk A, Akay B, Nalbantoglu U. A comprehensive review of 
+deep learning in colon cancer. Comput Biol Med Nov. 2020;126:104003. https:// 
+doi.org/10.1016/J.COMPBIOMED.2020.104003.
+[13] Sahiner B, et al. Deep learning in medical imaging and radiation therapy. Med Phys 
+Jan. 2019;46(1):e1–36. https://doi.org/10.1002/MP.13264.
+[14] Retson TA, Eghtedari M. Computer-aided detection/diagnosis in breast imaging: a 
+focus on the evolving FDA regulations for using software as a medical device. Curr 
+Radiol Rep Jun. 2020;8(6):1–7. https://doi.org/10.1007/S40134-020-00350-6/ 
+FIGURES/3.
+[15] Alharbi RA. Impact of different types of cancer on health-related quality of life. 
+Pakistan J Med Health Sci May 2022;16(4):762. https://doi.org/10.53350/ 
+PJMHS22164762. 762.
+[16] Kim HK, Ha TW, Lee MR. Single-cell transcriptome analysis as a promising tool to 
+study pluripotent stem cell reprogramming. Int J Mol Sci 2021;22(11):5988. 
+https://doi.org/10.3390/IJMS22115988. 5988, Jun. 2021.
+[17] Fadaka A, Ajiboye B, Ojo O, Adewale O, Olayide I, Emuowhochere R. Biology of 
+glucose metabolization in cancer cells. J Oncol Sci Jul. 2017;3(2):45–51. https:// 
+doi.org/10.1016/J.JONS.2017.06.002.
+[18] He Y, et al. Targeting PI3K/Akt signal transduction for cancer therapy. Signal 
+Transduct Targeted Ther 2021;6(1):1–17. https://doi.org/10.1038/s41392-021- 
+00828-5. Dec. 2021.
+[19] Biswas U, Rakshit JK. Photonic crystal race track ring resonator design for the 
+detection of cancer cells. J Phys Conf Ser Sep. 2022;2335(1):012004. https://doi. 
+org/10.1088/1742-6596/2335/1/012004.
+[20] Abbasniya MR, Sheikholeslamzadeh SA, Nasiri H, Emami S. Classification of breast 
+tumors based on histopathology images using deep features and ensemble of 
+gradient boosting methods. Comput Electr Eng Oct. 2022;103:108382. https://doi. 
+org/10.1016/J.COMPELECENG.2022.108382.
+[21] Comprehensive cancer information - NCI [Online]. Available: https://www.cancer. 
+gov/. [Accessed 13 December 2022].
+[22] Adjei AA. Lung cancer worldwide. J Thorac Oncol Jun. 2019;14(6):956. https:// 
+doi.org/10.1016/j.jtho.2019.04.001.
+[23] S. Tulasi Krishna, R. Mahima Devarapalli, T. Krishna Sajja, and H. Kumar Kalluri, 
+“Lung cancer detection based on CT scan images by using deep transfer learning”, 
+doi: 10.18280/ts.360406.
+[24] Gao S, Zhang G, Lian Y, Yan L, Gao H. Exploration and analysis of the value of 
+tumor-marker joint detection in the pathological type of lung cancer. Cell Mol Biol 
+Sep. 2020;66(6):93–7. https://doi.org/10.14715/CMB/2020.66.6.17.
+[25] Rudin CM, Brambilla E, Faivre-Finn C, Sage J. Small-cell lung cancer. Nat Rev Dis 
+Prim 2021;7(1):1–20. https://doi.org/10.1038/s41572-020-00235-0. Jan. 2021.
+[26] Bae D-J, Jun JA, Chang S, Park JS, Park C-S. Epigenetic changes in asthma: Role of 
+DNA CpG methylation. 2020. https://doi.org/10.4046/trd.2018.0088.
+[27] Kırca K, Kutlutürkan S. The effect of progressive relaxation exercises on treatment- 
+related symptoms and self-efficacy in patients with lung cancer receiving 
+chemotherapy. Compl Ther Clin Pract Nov. 2021;45:101488. https://doi.org/ 
+10.1016/J.CTCP.2021.101488.
+[28] Lung cancer detection using digital image processing techniques: A review | 
+Mehran Univ Res J Eng Technol. Accessed: January. 7, 2023. [Online]. Available: 
+https://search.informit.org/doi/abs/10.3316/informit.291574439064900.
+[29] Kummer S, Waller J, Ruparel M, Cass J, Janes SM, Quaife SL. Mapping the 
+spectrum of psychological and behavioural responses to low-dose CT lung cancer 
+screening offered within a Lung Health Check. Health Expect Apr. 2020;23(2): 
+433–41. https://doi.org/10.1111/HEX.13030.
+[30] Asuntha A, Srinivasan A. Deep learning for lung Cancer detection and 
+classification. Multimed Tool Appl Mar. 2020;79(11–12):7731–62. https://doi. 
+org/10.1007/S11042-019-08394-3/FIGURES/13.
+[31] Asuntha A, Srinivasan A. Deep learning for lung Cancer detection and 
+classification. Multimed Tool Appl Mar. 2020;79(11–12):7731–62. https://doi. 
+org/10.1007/S11042-019-08394-3/FIGURES/13.
+[32] Nazir I, Haq IU, Khan MM, Qureshi MB, Ullah H, Butt S. Efficient pre-processing 
+and segmentation for lung cancer detection using fused CT images. Electronics 
+2022;11(1):34. https://doi.org/10.3390/ELECTRONICS11010034. Dec. 2021.
+[33] Yang Y, et al. Identification and validation of efficacy of immunological therapy for 
+lung cancer from histopathological images based on deep learning. Front Genet 
+Feb. 2021;12:121. https://doi.org/10.3389/FGENE.2021.642981/BIBTEX.
+[34] Student R, Gupta N. Lung cancer detection using machine learning algorithms and 
+neural network on a conducted survey dataset lung cancer detection. Int J Innov 
+Sci Res Technol 2023;8(6) [Online]. Available: www.ijisrt.com. [Accessed 22 July 
+2023].
+[35] A. K. Shaji and B. Rapheal, “Lung cancer prediction using machine learning”, doi: 
+10.56726/IRJMETS37797.
+[36] Wan Z. Prediction and visualization analysis of lung cancer risk by machine 
+learning. Highlight Sci Eng Tech Apr. 2023;39:221–9. https://doi.org/10.54097/ 
+hset.v39i.6531.
+[37] Al-Tawalbeh J, Alshargawi B, Alquran H, Al-Azzawi W, Mustafa WA, Alkhayyat A. 
+Classification of lung cancer by using machine learning algorithms. IICETA 2022 - 
+5th international conference on engineering Technology and its applications. 2022. 
+p. 528–31. https://doi.org/10.1109/IICETA54559.2022.9888332.
+[38] Zheng Z, et al. KD_ConvNeXt: knowledge distillation-based image classification of 
+lung tumor surgical specimen sections. Front Genet 2023;14. https://doi.org/ 
+10.3389/FGENE.2023.1254435.
+[39] Doppalapudi S, Qiu RG, Badr Y. Lung cancer survival period prediction and 
+understanding: deep learning approaches. Int J Med Inf Apr. 2021;148:104371. 
+https://doi.org/10.1016/J.IJMEDINF.2020.104371.
+[40] Elshennawy NM, Ibrahim DM. Deep-pneumonia framework using deep learning 
+models based on chest X-ray images. Diagnostics 2020;10(9):649. https://doi.org/ 
+10.3390/DIAGNOSTICS10090649. Aug. 2020.
+[41] Beck KS, et al. DeepCUBIT: predicting lymphovascular invasion or pathological 
+lymph node involvement of clinical T1 stage non-small cell lung cancer on chest CT 
+M.Q. Shatnawi et al.                                                                                                                                                                                                                           Intelligence-Based Medicine 11 (2025) 100188 
+15 
+===== PAGE 16 =====
+scan using deep cubical nodule transfer learning algorithm. Front Oncol Jul. 2021; 
+11:661244. https://doi.org/10.3389/FONC.2021.661244/BIBTEX.
+[42] Wang X, et al. Dual-scale categorization based deep learning to evaluate 
+programmed cell death ligand 1 expression in non-small cell lung cancer. Medicine 
+May 2021;100(20):E25994. https://doi.org/10.1097/MD.0000000000025994.
+[43] Lanjewar MG, Panchbhai KG, Charanarur P. Lung cancer detection from CT scans 
+using modified DenseNet with feature selection methods and ML classifiers. Expert 
+Syst Appl 2023;224(Aug). https://doi.org/10.1016/J.ESWA.2023.119961.
+[44] Sohaib M, Adewunmi M. Artificial intelligence based prediction on lung cancer risk 
+factors using deep learning. Int J Inf Commun Technol Apr. 2023;12(2):188–94. 
+https://doi.org/10.11591/ijict.v12i2.pp188-194.
+[45] Alshamrani K, Alshamrani HA. Classification of chest CT lung nodules using 
+collaborative deep learning model. J Multidiscip Healthc 2024;17:1459. https:// 
+doi.org/10.2147/JMDH.S456167.
+[46] Ankoliya MR. Lung cancer type classification [Online]. Available: https://sch 
+olarworks.lib.csusb.edu/etd. [Accessed 7 June 2024].
+[47] Kareem HF, AL-Husieny MS, Mohsen FY, Khalil EA, Hassan ZS. Evaluation of SVM 
+performance in the detection of lung cancer in marked CT scan dataset. Indonesian 
+J Elect Eng Comput Sci Mar. 2021;21(3):1731–8. https://doi.org/10.11591/ 
+IJEECS.V21.I3.PP1731-1738.
+[48] Campanella A, et al. Diagnosis of lung cancer based on CT scans using CNN. IOP 
+Conf Ser Mater Sci Eng Nov. 2020;928(2):022035. https://doi.org/10.1088/1757- 
+899X/928/2/022035.
+[49] Chest CT-scan images dataset [Online]. Available: https://www.kaggle.com/data 
+sets/mohamedhanyyy/chest-ctscan-images. [Accessed 6 October 2024].
+[50] Hujooj M, Al-Frejat taz, Hjouj Btoush M. A new approach for enhancing the quality 
+of medical computerized tomography images. Article Int J Advan Comput Sci Appl 
+2016;7(5). https://doi.org/10.14569/IJACSA.2016.070564.
+[51] Shinde R. Glaucoma detection in retinal fundus images using U-Net and supervised 
+machine learning algorithms. Intell Based Med Jan. 2021;5:100038. https://doi. 
+org/10.1016/J.IBMED.2021.100038.
+[52] Deepak VK, Sarath R. Cascaded regression with dual CNN frame work for time 
+effective detection of gliomas cancers. Intell Based Med Jan. 2024;10:100168. 
+https://doi.org/10.1016/J.IBMED.2024.100168.
+[53] Reza AM. Realization of the contrast limited adaptive histogram equalization 
+(CLAHE) for real-time image enhancement. J VLSI Signal Process Syst Signal Image 
+Video Technol Aug. 2004;38(1):35–44. https://doi.org/10.1023/B: 
+VLSI.0000028532.53893.82/METRICS.
+[54] Al-Ameen Z, Sulong G, Rehman A, Al-Dhelaan A, Saba T, Al-Rodhaan M. An 
+innovative technique for contrast enhancement of computed tomography images 
+using normalized gamma-corrected contrast-limited adaptive histogram 
+equalization. EURASIP J Appl Signal Process Dec. 2015;2015(1):1–12. https://doi. 
+org/10.1186/S13634-015-0214-1/FIGURES/12.
+[55] Manju RA, Koshy G, Simon P. Improved method for enhancing dark images based 
+on CLAHE and morphological reconstruction. Procedia Comput Sci Jan. 2019;165: 
+391–8. https://doi.org/10.1016/J.PROCS.2020.01.033.
+[56] Kulshreshtha A, Nagpal A. Brain image segmentation using variation in structural 
+elements of morphological operators. Int J Inf Technol Apr. 2023;15(4):2283–91. 
+https://doi.org/10.1007/S41870-023-01252-4/METRICS.
+[57] Aljawarneh SA, Al-Quraan R. Pneumonia detection using enhanced convolutional 
+neural network model on chest X-ray images. https://home.liebertpub.com/big; 
+Apr. 2023.
+[58] Zhang C, Qin F, Zhao W, Li J, Liu T. Research on rolling bearing fault diagnosis 
+based on digital twin data and improved ConvNext. Sensors 2023;23(11):5334. 
+https://doi.org/10.3390/S23115334. Jun. 2023.
+[59] M. Zubin, C. Bhaidasna, D. Priya, and R. Swaminarayan, “A survey on convolution 
+neural network for face recognition,” J Data Acquis Process, vol. 38, no. 2, p. 4364, 
+doi: 10.5281/zenodo.777463.
+[60] Tian G, et al. A deep ensemble learning-based automated detection of COVID-19 
+using lung CT images and Vision Transformer and ConvNeXt. Front Microbiol Nov. 
+2022;13:1024104. https://doi.org/10.3389/FMICB.2022.1024104/BIBTEX.
+[61] Hu Y, Tang H, Pan G. Spiking deep residual networks. IEEE Transact Neural 
+Networks Learn Syst Aug. 2023;34(8):5200–5. https://doi.org/10.1109/ 
+TNNLS.2021.3119238.
+[62] Dhruv P, Naskar S. Image classification using convolutional neural network (CNN) 
+and Recurrent Neural Network (RNN): a Review. Adv Intell Syst Comput 2020; 
+1101:367–81. https://doi.org/10.1007/978-981-15-1884-3_34/COVER.
+[63] Kilic S, Askerzade I, Kaya Y. Using ResNet transfer deep learning methods in person 
+identification according to physical actions. IEEE Access 2020;8:220364–73. 
+https://doi.org/10.1109/ACCESS.2020.3040649.
+[64] Kanth AK, Chitra P, Sowmya GG. Deep learning-based assessment of flood severity 
+using social media streams. Stoch Environ Res Risk Assess Feb. 2022;36(2):473–93. 
+https://doi.org/10.1007/S00477-021-02161-3/METRICS.
+[65] Hindarto D, Afarini N, H ETE. Comparison efficacy of VGG16 and VGG19 insect 
+classification models. JIKO (Jurnal Informatika dan Komputer) Dec. 2023;6(3): 
+189–95. https://doi.org/10.33387/JIKO.V6I3.7008.
+[66] Paymode AS, Malode VB. Transfer learning for multi-crop leaf disease image 
+classification using convolutional neural network VGG. Artificial Intellig Agricult 
+Jan. 2022;6:23–33. https://doi.org/10.1016/J.AIIA.2021.12.002.
+[67] Lim Y, Takahashi H, Ramadhan AA, Baykara M. A novel approach to detect COVID- 
+19: enhanced deep learning models with convolutional neural networks. Appl Sci 
+2022;12(18):9325. https://doi.org/10.3390/APP12189325. Sep. 2022.
+[68] Clement D, Agu E, Suleiman MA, Obayemi J, Adeshina S, Soboyejo W. Multi-class 
+breast cancer histopathological image classification using multi-scale pooled image 
+feature representation (MPIFR) and one-versus-one support vector machines. Appl 
+Sci 2023;13(1):156. https://doi.org/10.3390/APP13010156. Dec. 2022.
+[69] Sarwar Murshed MG, Murphy C, Hou D, Khan N, Ananthanarayanan G, Hussain F. 
+Machine learning at the network edge: a survey. ACM Comput Surv Oct. 2021;54 
+(8). https://doi.org/10.1145/3469029.
+[70] Riza JR. PhytoCare : a hybrid approach for identifying Rice, Potato and Corn 
+diseases [Online]. Available: https://www.researchgate.net/publication/ 
+378395574. [Accessed 7 October 2024].
+[71] Shoaib M, Sayed N. YOLO object detector and inception-V3 convolutional neural 
+network for improved brain tumor segmentation. Trait Du Signal Feb. 2022;39(1): 
+371. https://doi.org/10.18280/TS.390139.
+[72] Pan Y, et al. Fundus image classification using Inception V3 and ResNet-50 for the 
+early diagnostics of fundus diseases. Front Physiol Feb. 2023;14:1126780. https:// 
+doi.org/10.3389/FPHYS.2023.1126780/BIBTEX.
+[73] Patwari N, Naik D. En-de-cap: an encoder decoder model for image captioning. 
+Proceedings - 5th international conference on computing methodologies and 
+communication, ICCMC 2021. Apr. 2021. p. 1192–6. https://doi.org/10.1109/ 
+ICCMC51019.2021.9418414.
+[74] C. Szegedy, V. Vanhoucke, S. Ioffe, and J. Shlens, “Rethinking the inception 
+architecture for computer vision”.
+M.Q. Shatnawi et al.                                                                                                                                                                                                                           Intelligence-Based Medicine 11 (2025) 100188 
+16 

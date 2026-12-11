@@ -2,8 +2,10 @@
 
 from typing import List
 
+from .config import TOP_K
 
-def format_context(retrieved_docs: List, top_n: int = 5) -> str:
+
+def format_context(retrieved_docs: List, top_n: int = TOP_K) -> str:
     """Format retrieved documents as context string."""
     formatted_context = "\n\n".join(
         f"Document {i}:\n{doc.page_content}"
@@ -49,7 +51,7 @@ def extract_text_from_response(response) -> str:
         return response.content
 
 
-def generate_answer(question: str, retrieved_docs: List, llm_invoke_fn) -> dict:
+def generate_answer(question: str, retrieved_docs: List, llm_invoke_fn, top_k: int = TOP_K) -> dict:
     """
     Generate an answer using retrieved documents.
 
@@ -57,11 +59,12 @@ def generate_answer(question: str, retrieved_docs: List, llm_invoke_fn) -> dict:
         question: User question
         retrieved_docs: List of retrieved Document objects
         llm_invoke_fn: Function to invoke the LLM
+        top_k: Maximum number of chunks to use for context
 
     Returns:
         Dictionary with question, answer, and contexts
     """
-    formatted_context = format_context(retrieved_docs)
+    formatted_context = format_context(retrieved_docs, top_n=top_k)
     prompt = build_prompt(question, formatted_context)
 
     response = llm_invoke_fn(prompt)
@@ -70,5 +73,5 @@ def generate_answer(question: str, retrieved_docs: List, llm_invoke_fn) -> dict:
     return {
         "question": question,
         "answer": answer,
-        "contexts": [doc.page_content for doc in retrieved_docs[:5]]
+        "contexts": [doc.page_content for doc in retrieved_docs[:top_k]]
     }

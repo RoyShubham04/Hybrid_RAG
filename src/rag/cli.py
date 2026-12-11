@@ -9,7 +9,7 @@ from .ingest import initialize_ingestion_pipeline
 from .generation import generate_answer, build_prompt, format_context
 from .retrieval import RetrieverManager
 from API_set import API_KEYS, invoke_with_fallback
-from cache_manager import SQLiteCache, create_fingerprint
+from .cache import SQLiteCache, create_fingerprint
 
 
 def cmd_ingest(args):

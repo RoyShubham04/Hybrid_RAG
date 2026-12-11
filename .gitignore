@@ -24,5 +24,6 @@ rag_raw_results.jsonl
 evaluation_dataset.jsonl
 evaluation_dataset.csv
 
-# Continuation files
-CONTINUE_HERE.md
+
+# Project documentation
+memory.md
