@@ -6,10 +6,9 @@ from pathlib import Path
 
 from .config import PDF_PATH, VECTOR_DB_PATH, CHUNK_SIZE, CHUNK_OVERLAP, TOP_K, RRF_K
 from .ingest import initialize_ingestion_pipeline
-from .generation import generate_answer, build_prompt, format_context
+from .generation import generate_answer
 from .retrieval import RetrieverManager
-from API_set import API_KEYS, invoke_with_fallback
-from .cache import SQLiteCache, create_fingerprint
+from API_set import invoke_with_fallback
 
 
 def cmd_ingest(args):
@@ -38,7 +37,7 @@ def cmd_ask(args):
     print(f"\nQuestion: {question}")
 
     # Initialize retrievers
-    vector_retriever, bm25_retriever, chunks = initialize_ingestion_pipeline()
+    vector_retriever, bm25_retriever, chunks = initialize_ingestion_pipeline(PDF_PATH)
     retriever = RetrieverManager(vector_retriever, bm25_retriever, RRF_K)
 
     # Vector-only search

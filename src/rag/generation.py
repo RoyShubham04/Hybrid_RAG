@@ -6,9 +6,12 @@ from .config import TOP_K
 
 
 def format_context(retrieved_docs: List, top_n: int = TOP_K) -> str:
-    """Format retrieved documents as context string."""
+    """Format retrieved documents as context string with source attribution."""
     formatted_context = "\n\n".join(
-        f"Document {i}:\n{doc.page_content}"
+        f"Document {i} [Source: {doc.metadata.get('source', 'unknown')}, "
+        f"Page {int(doc.metadata.get('page', -1)) + 1 if doc.metadata.get('page') is not None else '?'}"
+        f"{', Authors: ' + doc.metadata['doc_authors'] if doc.metadata.get('doc_authors') else ''}]:\n"
+        f"{doc.page_content}"
         for i, doc in enumerate(retrieved_docs[:top_n], start=1)
     )
     return formatted_context

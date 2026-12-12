@@ -1,151 +1,109 @@
-"""RAGAS evaluation for Hybrid RAG.
+"""RAG evaluation metrics for Phase 4 (answer quality).
 
-Provides scoring and benchmarking for Vector vs Hybrid RAG comparisons.
+This module replaces the deprecated Phase 0B placeholder metrics (self-
+similarity, length heuristics, word-overlap Jaccard) with the real Phase 4
+approach:
+
+- Answer generation + LLM-as-judge scoring live in
+  ``eval/run_answer_eval.py`` (one judge call per answer; results in
+  ``results/answer_quality_raw.jsonl`` / ``answer_quality_summary.csv``).
+- The helpers here load and aggregate those result files so other code
+  (CLI, notebooks, README generation) can consume the numbers without
+  re-implementing the aggregation.
+
+Do NOT score answers in-process here: judging must go through the cached,
+throttled, failover-aware harness so quota is spent once and runs resume.
 """
 
-from typing import List, Dict, Any, Optional
-from dataclasses import dataclass, asdict
+from __future__ import annotations
+
+import csv
 import json
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+RESULTS_DIR = PROJECT_ROOT / "results"
+
+RAW_PATH = RESULTS_DIR / "answer_quality_raw.jsonl"
+SUMMARY_PATH = RESULTS_DIR / "answer_quality_summary.csv"
+
+ANSWER_METRIC_KEYS = ("faithfulness", "answer_correctness",
+                      "context_precision", "context_recall")
 
 
-@dataclass
-class EvaluationResult:
-    """Result of evaluating a single question."""
-    question: str
-    ground_truth: str
-    vector_answer: str
-    hybrid_answer: str
-    similarity_vector: float = 0.0
-    similarity_hybrid: float = 0.0
-    better_system: str = "hybrid"
-    notes: str = ""
-
-    def to_dict(self):
-        return asdict(self)
-
-
-def compute_simple_similarity(answer: str, reference: str) -> float:
-    """Simple token-based similarity between answer and reference.
-
-    Uses word overlap as a proxy for ROUGE scores.
-    Returns score between 0 and 1.
-    """
-    if not answer or not reference:
-        return 0.0
-
-    # Simple token-based similarity
-    answer_tokens = set(answer.lower().split())
-    reference_tokens = set(reference.lower().split())
-
-    if not answer_tokens or not reference_tokens:
-        return 0.0
-
-    intersection = answer_tokens & reference_tokens
-    union = answer_tokens | reference_tokens
-
-    if not union:
-        return 0.0
-
-    return len(intersection) / len(union)
-
-
-def evaluate_comparison(
-    question: str,
-    vector_answer: str,
-    hybrid_answer: str,
-    ground_truth: Optional[str] = None
-) -> EvaluationResult:
-    """Evaluate a single Vector vs Hybrid comparison.
-
-    Args:
-        question: The user question
-        vector_answer: Answer from Vector RAG
-        hybrid_answer: Answer from Hybrid RAG
-        ground_truth: Optional ground truth reference
-
-    Returns:
-        EvaluationResult with comparison metrics
-    """
-    if ground_truth is None:
-        # Compute relative similarity between answers
-        vector_sim = compute_simple_similarity(vector_answer, hybrid_answer)
-        hybrid_sim = compute_simple_similarity(hybrid_answer, hybrid_answer)
-        # Default to hybrid when no ground truth
-        better_system = "hybrid" if len(hybrid_answer) >= len(vector_answer) else "vector"
-        return EvaluationResult(
-            question=question,
-            ground_truth="(no reference)",
-            vector_answer=vector_answer,
-            hybrid_answer=hybrid_answer,
-            similarity_vector=vector_sim,
-            similarity_hybrid=hybrid_sim,
-            better_system=better_system,
-            notes="No ground truth available. Length-based heuristic applied."
+def load_raw_results(path: Path = RAW_PATH) -> List[Dict[str, Any]]:
+    """Load per-question judge rows from answer_quality_raw.jsonl."""
+    if not path.exists():
+        raise FileNotFoundError(
+            f"{path} not found. Run `python -m eval.run_answer_eval` first."
         )
-
-    vector_sim = compute_simple_similarity(vector_answer, ground_truth)
-    hybrid_sim = compute_simple_similarity(hybrid_answer, ground_truth)
-
-    if hybrid_sim > vector_sim:
-        better_system = "hybrid"
-    elif vector_sim > hybrid_sim:
-        better_system = "vector"
-    else:
-        better_system = "tie"
-
-    return EvaluationResult(
-        question=question,
-        ground_truth=ground_truth,
-        vector_answer=vector_answer,
-        hybrid_answer=hybrid_answer,
-        similarity_vector=vector_sim,
-        similarity_hybrid=hybrid_sim,
-        better_system=better_system,
-        notes=""
-    )
+    rows = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                rows.append(json.loads(line))
+    return rows
 
 
-def benchmark_comparison(
-    questions: List[str],
-    vector_answers: List[str],
-    hybrid_answers: List[str],
-    ground_truths: Optional[List[str]] = None
-) -> Dict[str, Any]:
-    """Benchmark Vector vs Hybrid RAG across multiple questions.
+def load_summary(path: Path = SUMMARY_PATH) -> List[Dict[str, str]]:
+    """Load the summary CSV rows as dicts (strings, as written)."""
+    if not path.exists():
+        raise FileNotFoundError(
+            f"{path} not found. Run `python -m eval.run_answer_eval` first."
+        )
+    with open(path, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
 
-    Args:
-        questions: List of questions
-        vector_answers: List of Vector RAG answers
-        hybrid_answers: List of Hybrid RAG answers
-        ground_truths: Optional list of ground truths
 
-    Returns:
-        Dictionary with benchmark results
+def aggregate(rows: List[Dict[str, Any]],
+              by_category: bool = False) -> Dict[str, Dict[str, float]]:
+    """Mean metrics per mode (optionally per mode+category).
+
+    Unanswerable rows contribute to `decline_rate`; answerable rows to the
+    four LLM-judge metrics. Rows with judge_failed=True are excluded from
+    means (they are counted separately in the harness summary).
     """
-    results = []
-    vector_wins = 0
-    hybrid_wins = 0
-    ties = 0
+    groups: Dict[str, List[Dict[str, Any]]] = {}
+    for row in rows:
+        if row.get("judge_failed"):
+            continue
+        key = row["mode"]
+        if by_category:
+            key = f"{row['mode']}|{row['category']}"
+        groups.setdefault(key, []).append(row)
 
-    for i, q in enumerate(questions):
-        gt = ground_truths[i] if ground_truths else None
-        result = evaluate_comparison(q, vector_answers[i], hybrid_answers[i], gt)
-        results.append(result)
+    out: Dict[str, Dict[str, float]] = {}
+    for key, group in groups.items():
+        answerable = [r for r in group if not r["is_unanswerable"]]
+        unanswerable = [r for r in group if r["is_unanswerable"]]
 
-        if result.better_system == "hybrid":
-            hybrid_wins += 1
-        elif result.better_system == "vector":
-            vector_wins += 1
-        else:
-            ties += 1
+        entry: Dict[str, float] = {"n_answerable": len(answerable),
+                                   "n_unanswerable": len(unanswerable)}
+        for metric in ANSWER_METRIC_KEYS:
+            vals = [r[metric] for r in answerable if r.get(metric) is not None]
+            entry[f"mean_{metric}"] = (
+                sum(vals) / len(vals) if vals else float("nan"))
+        declines = [r["decline_score"] for r in unanswerable
+                    if r.get("decline_score") is not None]
+        entry["decline_rate"] = (
+            sum(declines) / len(declines) if declines else float("nan"))
+        out[key] = entry
+    return out
 
-    total = len(questions)
-    return {
-        "total_questions": total,
-        "vector_wins": vector_wins,
-        "hybrid_wins": hybrid_wins,
-        "ties": ties,
-        "vector_accuracy": vector_wins / total if total > 0 else 0,
-        "hybrid_accuracy": hybrid_wins / total if total > 0 else 0,
-        "detailed_results": [r.to_dict() for r in results]
-    }
+
+def compare_modes(rows: List[Dict[str, Any]]) -> str:
+    """One-line-per-mode human summary of the aggregate results."""
+    agg = aggregate(rows)
+    lines = []
+    for mode in sorted({k.split("|")[0] for k in agg}):
+        e = agg[mode]
+        lines.append(
+            f"{mode:>8}: faithfulness={e['mean_faithfulness']:.3f} "
+            f"correctness={e['mean_answer_correctness']:.3f} "
+            f"ctx_precision={e['mean_context_precision']:.3f} "
+            f"ctx_recall={e['mean_context_recall']:.3f} "
+            f"decline={e['decline_rate']:.3f} "
+            f"(n={int(e['n_answerable'])}+{int(e['n_unanswerable'])})"
+        )
+    return "\n".join(lines)

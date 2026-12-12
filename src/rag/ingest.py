@@ -47,8 +47,36 @@ def _safe_collection_name(file_hash: str) -> str:
     The "qwen3" tag keeps these collections separate from any old Gemini
     ones (different embedding size: 1024 vs 3072). Hashing per file means
     two different PDFs can never poison each other's index.
+
+    The "m2" tag is the metadata-schema version: v2 stamps `doc_authors`
+    on every chunk (Phase 4). Chroma stores metadata at embed time, so a
+    schema change needs a one-time rebuild under a new name.
     """
-    return "hybrid_qwen3_" + file_hash[:20]
+    return "hybrid_qwen3_m2_" + file_hash[:20]
+
+
+def _extract_doc_authors(first_page_text: str) -> str | None:
+    """Best-effort first-author extraction from a paper's first page.
+
+    Phase 4: questions reference papers by author name ("according to the
+    Klangbunrueang paper"), but chunk text rarely contains the authors.
+    The header is stamped on every chunk so the generator can resolve such
+    references. Handles two common layouts; returns None if neither
+    matches (context then falls back to the filename only).
+    """
+    text = " ".join(first_page_text.split())
+
+    # MDPI style: "Citation: Klangbunrueang, R.; Pookduang, P.; ..."
+    match = re.search(r"Citation:\s*([A-Z][a-zA-Z]+),", text)
+    if match:
+        return match.group(1) + " et al."
+
+    # Elsevier style: "... images Mohammad Q. Shatnawi * , Qusai Abuein , ..."
+    match = re.search(r"([A-Z][a-z]+(?: [A-Z]\.)* [A-Z][a-z]+)\s*\*?\s*,", text)
+    if match:
+        return match.group(1)
+
+    return None
 
 
 def _bm25_preprocess(text: str) -> list[str]:
@@ -148,6 +176,8 @@ def index_pdf(pdf_path: Path, original_filename: str | None = None) -> dict:
         raise ValueError("No readable pages were found in this PDF.")
     page_count = len(docs)
 
+    doc_authors = _extract_doc_authors(docs[0].page_content) if docs else None
+
     chunks = split_documents(docs)
     del docs  # chunks hold everything we need; free the full page text
     if not chunks:
@@ -158,6 +188,8 @@ def index_pdf(pdf_path: Path, original_filename: str | None = None) -> dict:
     filename = original_filename or pdf_path.name
     for chunk in chunks:
         chunk.metadata["source"] = filename
+        if doc_authors:
+            chunk.metadata["doc_authors"] = doc_authors
 
     embedding_model = get_local_embeddings()
     vectorstore = create_vector_store(chunks, embedding_model, collection_name)

@@ -5,9 +5,10 @@ from .retrieval import hybrid_retrieval, RetrieverManager
 from .generation import generate_answer, extract_text_from_response
 from .cache import SQLiteCache, create_fingerprint
 from .evaluation import (
-    evaluate_comparison,
-    benchmark_comparison,
-    EvaluationResult,
+    load_raw_results,
+    load_summary,
+    aggregate,
+    compare_modes,
 )
 
 __version__ = "0.1.0"
@@ -18,9 +19,10 @@ __all__ = [
     "extract_text_from_response",
     "SQLiteCache",
     "create_fingerprint",
-    "evaluate_comparison",
-    "benchmark_comparison",
-    "EvaluationResult",
+    "load_raw_results",
+    "load_summary",
+    "aggregate",
+    "compare_modes",
 ]
 
 

@@ -1,0 +1,16 @@
+mode,category,n_questions,mean_faithfulness,mean_answer_correctness,mean_context_precision,mean_context_recall,decline_rate,n_judge_failed
+BM25,ALL,36,0.9944,0.6569,0.3472,0.7444,,0
+BM25,keyword,12,1.0,0.7333,0.2833,0.8333,,0
+BM25,multi_chunk,12,0.9833,0.6458,0.4583,0.7167,,0
+BM25,semantic,12,1.0,0.5917,0.3,0.6833,,0
+BM25,unanswerable,12,,,,,1.0,0
+Hybrid,ALL,36,1.0,0.6833,0.4431,0.8528,,0
+Hybrid,keyword,12,1.0,0.65,0.2917,0.7917,,0
+Hybrid,multi_chunk,12,1.0,0.7042,0.5792,0.7667,,0
+Hybrid,semantic,12,1.0,0.6958,0.4583,1.0,,0
+Hybrid,unanswerable,12,,,,,1.0,0
+Vector,ALL,36,1.0,0.6458,0.38,0.7264,,0
+Vector,keyword,12,1.0,0.5,0.2125,0.5833,,0
+Vector,multi_chunk,12,1.0,0.7667,0.5525,0.7833,,0
+Vector,semantic,12,1.0,0.6708,0.375,0.8125,,0
+Vector,unanswerable,12,,,,,1.0,0
